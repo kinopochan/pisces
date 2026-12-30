@@ -69,9 +69,9 @@ The FPU is compared with the floating point of the PC it runs on.
 
 `i_irq` takes interrupt requests, held until acknowledged by `o_irq_ack`.
 
-## Not here yet
+## Not here
 
-- The C compiler (an LLVM backend) exists and is planned as a separate repository
+- The C compiler (an LLVM backend) is in [pisces-llvm](https://github.com/kinopochan/pisces-llvm)
 - The computer around it (screen, sound, SD card, BASIC) is not part of this repository
 
 ## License
@@ -93,7 +93,7 @@ The FPU is compared with the floating point of the PC it runs on.
 
 Verilator 5、gcc、Python 3 があれば、`sim/run.sh hello` で見本が動きます。全部の試験は `sim/run.sh` です。
 
-C コンパイラ (LLVM) は、別のリポジトリで公開する予定です。画面や音、BASIC などの機械の側は、ここには入れていません。
+C コンパイラ (LLVM) は [pisces-llvm](https://github.com/kinopochan/pisces-llvm) にあります。画面や音、BASIC などの機械の側は、ここには入れていません。
 
 ライセンスは [0BSD](LICENSE) です。好きに使ってください。表記も要りません。
 

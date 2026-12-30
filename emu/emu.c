@@ -2,7 +2,7 @@
 //   emu プログラム.mem [-n 命令数] [-t]    .mem は1行に32bitの16進。番地 0 に置き、0 から走る。-t: 命令ごとの足跡を出す
 //   emu -b 中身.bin ...                     生のバイト列を番地 0 に置く
 //   emu -c 足跡.txt                         回路の試験台 (tb_int_core の DUMP) の足跡と、1命令ずつ照合する
-// I/O は、この番地だけの約束 (CPU の仕様ではない。sim/tb_run.sv も同じ): +0x00 に書くと1文字出す / +0x10 に書くと終わる (下 8bit が終了コード)
+// I/O は、この番地だけの約束 (CPU の仕様ではない。sim/tb_run.sv も同じ): +0x00 に書くと1文字出す / +0x10 に書くと終わる (下 8bit が終了コード) / +0x20 を読むと、走り出してからの命令数 (回路ではサイクル数)
 // 終わり: 上の番地へ書いた / 自分自身へ跳んだ (止まった、とみなす。コード 125) / 命令数の上限 (124)
 #include <stdint.h>
 #include <stdio.h>
@@ -37,7 +37,7 @@ static u8 *at(u64 a) {
 static u32 ior; static struct { u64 a; u32 be; reg d; int on; } iow;
 static u64 io_read(u64 a) {
   if (check) { u32 n = ior++; return (u64)((u32)a ^ 0x5a5a1234u) << 32 | (u32)(n * 2654435761u); }
-  return 0;
+  return (a & 0xff) == 0x20 ? steps : 0;
 }
 // I/O への cas の相手。照合のときだけ中身がある
 static u8 wmem[8192];

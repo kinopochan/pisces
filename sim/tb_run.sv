@@ -1,5 +1,5 @@
 // tb_run.sv -- プログラム1本を回路のシミュレーションで走らせる、いちばん小さい機械: CPU + メモリ 1MB
-//   Vtb_run +prog=プログラム.mem    番地 0 から走る。I/O の約束は emu/emu.c と同じ (+0x00 に書くと1文字出す、+0x10 に書くと終わる)
+//   Vtb_run +prog=プログラム.mem    番地 0 から走る。I/O の約束は emu/emu.c と同じ (+0x00 に書くと1文字出す、+0x10 に書くと終わる、+0x20 を読むとサイクル数)
 //   CPU を何かにつなぐときの見本にもなる
 `timescale 1ns/1ps
 `default_nettype none
@@ -10,11 +10,12 @@ module tb_run;
   logic [39:0]  io_addr, io_raddr, m_addr;
   logic [15:0]  io_be;
   logic [127:0] io_data, m_wdata, m_rdata;
+  logic [63:0]  io_rdata;
   int_core u_core (
     .clk, .rst, .i_irq(7'd0), .o_irq_ack(), .o_irq_n(),
     .fi_we(1'b0), .fd_we(1'b0), .f_addr(40'd0), .f_data(128'd0),               // リセット中にキャッシュへ流し込む口は使わない。全部メモリから補充する
     .o_valid(), .o_imiss(), .o_dmiss(), .o_rd(), .o_data(),
-    .io_we, .io_addr, .io_be, .io_data, .io_re, .io_raddr, .io_rdata(64'd0),
+    .io_we, .io_addr, .io_be, .io_data, .io_re, .io_raddr, .io_rdata,
     .m_valid, .m_ready(~busy), .m_we, .m_addr, .m_wdata, .m_rvalid, .m_rdata, .m_rpop,
     .x_req(), .x_we(), .x_lock(), .x_addr(), .x_be(), .x_wdata(), .x_ack(1'b1), .x_rdata(128'd0));
 
@@ -34,6 +35,7 @@ module tb_run;
   longint cycles = 0;
   always_ff @(posedge clk) if (!rst) begin
     cycles <= cycles + 1;
+    if (io_re) io_rdata <= io_raddr[7:0] == 8'h20 ? 64'(cycles) : '0;           // I/O の読み出しは、次のサイクルに返す
     if (io_we && io_addr[39:38] == 2'b10) begin
       if (io_addr[7:0] == 8'h00) $write("%c", io_data[7:0]);
       if (io_addr[7:0] == 8'h10) begin $display("-- exit %0d, %0d cycles", io_data[7:0], cycles); $finish; end
